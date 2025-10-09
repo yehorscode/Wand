@@ -1,4 +1,3 @@
-import { Button } from "@react-navigation/elements"
 import { Text, View } from "react-native"
 
 
@@ -6,9 +5,10 @@ export default function WandChooser() {
     return (
         <View
         style={{ justifyContent: "flex-end"}}>
-            <Text>Choose a wand</Text>
+            <Text className="">Choose a wand</Text>
             <View>
-                <Button>Wand 1</Button>
+                <></>
+                <Text className="bg-red-500">Wand 1</Text>
             </View>
         </View>
     )
