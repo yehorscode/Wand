@@ -47,7 +47,25 @@ export default function ForwardSwingDetector() {
       soundNumRef.current += 1;
     }
   }
+  function playNextSound() {
+    if (!canSwing) return;
+    setIsForwardSwinging(true);
+    setbgcolor("#69da69ff");
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
 
+    const player = players[soundNumRef.current];
+    player.seekTo(0).then(() => {
+      player.play();
+    });
+
+    setTimeout(() => {
+      setIsForwardSwinging(false);
+      setbgcolor("#da6969ff");
+    }, minDuration);
+    nextSound();
+    setCanSwing(false);
+    setTimeout(() => setCanSwing(true), minInterval);
+  }
   useEffect(() => {
     if (!canSwing) return;
 
@@ -56,23 +74,8 @@ export default function ForwardSwingDetector() {
     prevZRef.current = z;
 
     if (z > threshold && z > prevZ + 1.0) {
-      setIsForwardSwinging(true);
       console.log("Forward swing detected! Z:", z);
-      setbgcolor("#69da69ff");
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-
-      const player = players[soundNumRef.current];
-      player.seekTo(0).then(() => {
-        player.play();
-      });
-
-      setTimeout(() => {
-        setIsForwardSwinging(false);
-        setbgcolor("#da6969ff");
-      }, minDuration);
-      nextSound();
-      setCanSwing(false);
-      setTimeout(() => setCanSwing(true), minInterval);
+      playNextSound();
     }
   }, [data, canSwing]);
 
@@ -99,7 +102,7 @@ export default function ForwardSwingDetector() {
     >
       <Text>Z-Acceleration: {data.z.toFixed(2)} m/s² (linear, no gravity)</Text>
       <Text>Forward Swinging: {isForwardSwinging ? "Yes!" : "No"}</Text>
-      <Button onPress={() => playSound(0)}>Click me please</Button>
+      <Button onPress={() => playNextSound()}>Click me please</Button>
     </View>
   );
 }
