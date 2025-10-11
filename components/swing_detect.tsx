@@ -5,9 +5,7 @@ import { DeviceMotion } from "expo-sensors";
 import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 
-
-
-let currentWand = 1; 
+let currentWand = 1;
 
 export function chooseWand(wandNum: number) {
   currentWand = wandNum;
@@ -29,8 +27,8 @@ export default function ForwardSwingDetector() {
   const minInterval = 2000;
   const [canSwing, setCanSwing] = useState(true);
 
-  const sound1 = useAudioPlayer(require("../assets/sounds/wand-default.mp3"));
-  const sound2 = useAudioPlayer(require("../assets/sounds/wand_two.m4a"));
+  const sound1 = useAudioPlayer(require("@/assets/sounds/wand-default.mp3"));
+  const sound2 = useAudioPlayer(require("@/assets/sounds/wand_two.m4a"));
   const sound3 = useAudioPlayer(require("@/assets/sounds/wand_three.mp3"));
   const sound4 = useAudioPlayer(require("@/assets/sounds/wand_four.mp3"));
   const sound5 = useAudioPlayer(require("@/assets/sounds/wand_five.mp3"));
@@ -63,11 +61,11 @@ export default function ForwardSwingDetector() {
 
   function playNextSound() {
     if (!canSwing) return;
-    const next = (getWand() % players.length) + 1; 
+    const next = (getWand() % players.length) + 1;
     chooseWand(next);
     playSound(next);
   }
-  
+
   useEffect(() => {
     if (!canSwing) return;
 
@@ -94,17 +92,14 @@ export default function ForwardSwingDetector() {
     player.seekTo(0).then(() => {
       player.play();
     });
-    
+
     setTimeout(() => setIsForwardSwinging(false), minDuration);
     setCanSwing(false);
     setTimeout(() => setCanSwing(true), minInterval);
   }
 
-  
-  
-  
   useEffect(() => {
-    setbgcolor(canSwing ? "#ff2f2f" : "#69da69");
+    setbgcolor(canSwing ? "#EF5C5C" : "#69da69");
   }, [canSwing]);
 
   return (

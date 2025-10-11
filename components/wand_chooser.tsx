@@ -4,7 +4,6 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { chooseWand } from "./swing_detect";
 
 export default function WandChooser() {
-
   function buttonPress(wand: number) {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -15,7 +14,6 @@ export default function WandChooser() {
 
   return (
     <View className="flex">
-      
       {/* Flex scroll thing start */}
       <ScrollView
         horizontal
