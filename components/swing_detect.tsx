@@ -5,14 +5,27 @@ import { DeviceMotion } from "expo-sensors";
 import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 
+
+
+let currentWand = 1; 
+
+export function chooseWand(wandNum: number) {
+  currentWand = wandNum;
+  console.log("Wand chosen: " + wandNum);
+}
+
+export function getWand() {
+  return currentWand;
+}
+
 export default function ForwardSwingDetector() {
   const [data, setData] = useState({ x: 0, y: 0, z: 0 });
   const [isForwardSwinging, setIsForwardSwinging] = useState(false);
-  const [bgcolor, setbgcolor] = useState("#da6969ff");
+  const [bgcolor, setbgcolor] = useState("#ff2f2f");
   const prevZRef = useRef(0);
   const threshold = 5.0;
   const minDuration = 500;
-  const soundNumRef = useRef(0);
+  const soundNumRef = useRef(getWand());
   const minInterval = 2000;
   const [canSwing, setCanSwing] = useState(true);
 
@@ -47,25 +60,14 @@ export default function ForwardSwingDetector() {
       soundNumRef.current += 1;
     }
   }
+
   function playNextSound() {
     if (!canSwing) return;
-    setIsForwardSwinging(true);
-    setbgcolor("#69da69ff");
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-
-    const player = players[soundNumRef.current];
-    player.seekTo(0).then(() => {
-      player.play();
-    });
-
-    setTimeout(() => {
-      setIsForwardSwinging(false);
-      setbgcolor("#da6969ff");
-    }, minDuration);
-    nextSound();
-    setCanSwing(false);
-    setTimeout(() => setCanSwing(true), minInterval);
+    const next = (getWand() % players.length) + 1; 
+    chooseWand(next);
+    playSound(next);
   }
+  
   useEffect(() => {
     if (!canSwing) return;
 
@@ -75,21 +77,35 @@ export default function ForwardSwingDetector() {
 
     if (z > threshold && z > prevZ + 1.0) {
       console.log("Forward swing detected! Z:", z);
-      playNextSound();
+      playSound(getWand());
     }
   }, [data, canSwing]);
 
-  function playSound(soundNum: number) {
-    if (canSwing) {
-      const player = players[soundNum];
-
-      player.seekTo(0).then(() => {
-        player.play();
-      });
-    } else {
-      return;
-    }
+  function playSelectedSound() {
+    playSound(getWand());
   }
+
+  function playSound(soundNum: number) {
+    if (!canSwing) return;
+    setIsForwardSwinging(true);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+
+    const player = players[soundNum - 1];
+    player.seekTo(0).then(() => {
+      player.play();
+    });
+    
+    setTimeout(() => setIsForwardSwinging(false), minDuration);
+    setCanSwing(false);
+    setTimeout(() => setCanSwing(true), minInterval);
+  }
+
+  
+  
+  
+  useEffect(() => {
+    setbgcolor(canSwing ? "#ff2f2f" : "#69da69");
+  }, [canSwing]);
 
   return (
     <View
@@ -102,7 +118,7 @@ export default function ForwardSwingDetector() {
     >
       <Text>Z-Acceleration: {data.z.toFixed(2)} m/s² (linear, no gravity)</Text>
       <Text>Forward Swinging: {isForwardSwinging ? "Yes!" : "No"}</Text>
-      <Button onPress={() => playNextSound()}>Click me please</Button>
+      <Button onPress={playSelectedSound}>Click me please</Button>
     </View>
   );
 }
