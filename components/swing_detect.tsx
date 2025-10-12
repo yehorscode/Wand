@@ -11,7 +11,7 @@ let externalPlayRandom: null | (() => void) = null;
 let wandListeners: Set<(wand: number) => void> = new Set();
 const THRESHOLD = 5.0;
 const MIN_DURATION_MS = 500;
-const MIN_INTERVAL_MS = 2000;
+const MIN_INTERVAL_MS = 500;
 
 export function chooseWand(wandNum: number) {
   currentWand = wandNum;
@@ -131,11 +131,12 @@ export default function ForwardSwingDetector() {
       <ConfettiCannon
         ref={confettiRef}
         count={200}
-        origin={{ x: 500, y: -100 }}
+        origin={{ x: 500, y: 100 }}
         autoStart={false}
         colors={["yellow", "gold", "#EC8129", "#ECE728"]}
         fadeOut={true}
         fallSpeed={2000}
+        explosionSpeed={1}
       />
     </View>
   );
