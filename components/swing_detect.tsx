@@ -2,18 +2,27 @@ import { Button } from "@react-navigation/elements";
 import { useAudioPlayer } from "expo-audio";
 import * as Haptics from "expo-haptics";
 import { DeviceMotion } from "expo-sensors";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
+import ConfettiCannon from "react-native-confetti-cannon";
 
 let currentWand = 1;
 let externalPlayRandom: null | (() => void) = null;
+let wandListeners: Set<(wand: number) => void> = new Set();
 const THRESHOLD = 5.0;
 const MIN_DURATION_MS = 500;
 const MIN_INTERVAL_MS = 2000;
 
 export function chooseWand(wandNum: number) {
   currentWand = wandNum;
-  console.log("Wand chosen: " + wandNum);
+  wandListeners.forEach((listener) => listener(wandNum));
+}
+
+export function subscribeToWandChange(listener: (wand: number) => void) {
+  wandListeners.add(listener);
+  return () => {
+    wandListeners.delete(listener);
+  };
 }
 
 export function getWand() {
@@ -35,13 +44,13 @@ export default function ForwardSwingDetector() {
   const p3 = useAudioPlayer(require("@/assets/sounds/wand_three.mp3"));
   const p4 = useAudioPlayer(require("@/assets/sounds/wand_four.mp3"));
   const p5 = useAudioPlayer(require("@/assets/sounds/wand_five.mp3"));
-  const players = [p1, p2, p3, p4, p5];
+  const players = useMemo(() => [p1, p2, p3, p4, p5], [p1, p2, p3, p4, p5]);
 
   const [data, setData] = useState({ x: 0, y: 0, z: 0 });
   const [isForwardSwinging, setIsForwardSwinging] = useState(false);
-  const [bgcolor, setbgcolor] = useState("#ff2f2f");
   const [canSwing, setCanSwing] = useState(true);
   const prevZRef = useRef(0);
+  const confettiRef = useRef<any>(null);
 
   function playSound(soundNum: number) {
     if (!canSwing) return;
@@ -52,14 +61,15 @@ export default function ForwardSwingDetector() {
     const player = players[clamped - 1];
     player?.seekTo(0).then(() => player.play());
 
+    // Fire confetti when sound plays
+    if (confettiRef.current) {
+      confettiRef.current.start();
+    }
+
     setTimeout(() => setIsForwardSwinging(false), MIN_DURATION_MS);
     setCanSwing(false);
     setTimeout(() => setCanSwing(true), MIN_INTERVAL_MS);
   }
-
-  useEffect(() => {
-    setbgcolor(canSwing ? "#EF5C5C" : "#69da69");
-  }, [canSwing]);
 
   useEffect(() => {
     DeviceMotion.requestPermissionsAsync().then(({ status }) => {
@@ -112,12 +122,21 @@ export default function ForwardSwingDetector() {
         flex: 1,
         justifyContent: "center",
         alignItems: "center",
-        backgroundColor: bgcolor,
+        backgroundColor: canSwing ? "#EF5C5C" : "#69da69",
       }}
     >
       <Text>Z-Acceleration: {data.z.toFixed(2)} m/s² (linear, no gravity)</Text>
       <Text>Forward Swinging: {isForwardSwinging ? "Yes!" : "No"}</Text>
       <Button onPress={playSelectedSound}>Click me please</Button>
+      <ConfettiCannon
+        ref={confettiRef}
+        count={200}
+        origin={{ x: 500, y: -100 }}
+        autoStart={false}
+        colors={["yellow", "gold", "#EC8129", "#ECE728"]}
+        fadeOut={true}
+        fallSpeed={2000}
+      />
     </View>
   );
 }

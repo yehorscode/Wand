@@ -2,37 +2,39 @@ import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { chooseWand, getWand, playRandomWandSound } from "./swing_detect";
+import {
+  chooseWand,
+  getWand,
+  playRandomWandSound,
+  subscribeToWandChange,
+} from "./swing_detect";
+
+const SELECT_STYLE = {
+  borderWidth: 3,
+  borderColor: "green",
+  transform: [{ scale: 0.97 }],
+};
+
+const PRESSABLE_STYLE =
+  "h-40 max-w-40 bg-yellow-300 gap-1 border border-gray-500 rounded-none p-2 items-center active:opacity-50 active:rounded-lg";
+
 export default function WandChooser() {
   const [wand, setWand] = useState(getWand());
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setWand(getWand());
-    }, 100);
 
-    return () => clearInterval(interval);
+  useEffect(() => {
+    return subscribeToWandChange(setWand);
   }, []);
 
   function buttonPress(wand: number) {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    console.log("Selected wand: " + wand);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     chooseWand(wand);
   }
 
   function randomWandButton() {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     playRandomWandSound();
   }
 
-  const selectStyle = {
-    borderWidth: 4,
-    borderColor: "green",
-    transform: [{ scale: 0.95 }], // move the card up slightly
-  };
   return (
     <View className="flex">
       <Text>Wand: {wand}</Text>
@@ -50,7 +52,7 @@ export default function WandChooser() {
           <Pressable
             accessibilityRole="button"
             onPress={() => randomWandButton()}
-            className="h-40 max-w-40 bg-blue-300 border border-gray-500 rounded-none p-2 items-center active:opacity-80"
+            className={PRESSABLE_STYLE}
           >
             <Image
               source="https://hc-cdn.hel1.your-objectstorage.com/s/v3/83b9d31d0220f70a07d260ec190b65ec1efdf162_image.png"
@@ -62,8 +64,8 @@ export default function WandChooser() {
           <Pressable
             accessibilityRole="button"
             onPress={() => buttonPress(1)}
-            className="h-40 max-w-40 bg-yellow-300 border border-gray-500 rounded-none p-2 items-center active:opacity-80"
-            style={[wand === 1 && selectStyle]}
+            className={PRESSABLE_STYLE}
+            style={[wand === 1 && SELECT_STYLE]}
           >
             <Image
               source="https://placehold.co/100x100.png"
@@ -75,8 +77,8 @@ export default function WandChooser() {
           <Pressable
             accessibilityRole="button"
             onPress={() => buttonPress(2)}
-            className="h-40 max-w-40 bg-red-300 border border-gray-500 rounded-none  p-2 items-center active:opacity-80"
-            style={[wand === 2 && selectStyle]}
+            className={PRESSABLE_STYLE}
+            style={[wand === 2 && SELECT_STYLE]}
           >
             <Image
               source="https://placehold.co/100x100.png"
@@ -88,8 +90,8 @@ export default function WandChooser() {
           <Pressable
             accessibilityRole="button"
             onPress={() => buttonPress(3)}
-            className="h-40 max-w-40 bg-green-300 border border-gray-500 rounded-none  p-2 items-center active:opacity-80"
-            style={[wand === 3 && selectStyle]}
+            className={PRESSABLE_STYLE}
+            style={[wand === 3 && SELECT_STYLE]}
           >
             <Image
               source="https://placehold.co/100x100.png"
@@ -101,8 +103,8 @@ export default function WandChooser() {
           <Pressable
             accessibilityRole="button"
             onPress={() => buttonPress(4)}
-            className="h-40 max-w-40 bg-yellow-300 border border-gray-500 rounded-none  p-2 items-center active:opacity-80"
-            style={[wand === 4 && selectStyle]}
+            className={PRESSABLE_STYLE}
+            style={[wand === 4 && SELECT_STYLE]}
           >
             <Image
               source="https://placehold.co/100x100.png"
