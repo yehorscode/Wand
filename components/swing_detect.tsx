@@ -6,6 +6,10 @@ import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 
 let currentWand = 1;
+let externalPlayRandom: null | (() => void) = null;
+const THRESHOLD = 5.0;
+const MIN_DURATION_MS = 500;
+const MIN_INTERVAL_MS = 2000;
 
 export function chooseWand(wandNum: number) {
   currentWand = wandNum;
@@ -16,23 +20,46 @@ export function getWand() {
   return currentWand;
 }
 
+export function playRandomWandSound() {
+  if (externalPlayRandom) {
+    externalPlayRandom();
+  } else
+    console.log(
+      "playRandomWandSound() called but ForwardSwingDetector is not mounted yet.",
+    );
+}
+
 export default function ForwardSwingDetector() {
+  const p1 = useAudioPlayer(require("@/assets/sounds/wand-default.mp3"));
+  const p2 = useAudioPlayer(require("@/assets/sounds/wand_two.m4a"));
+  const p3 = useAudioPlayer(require("@/assets/sounds/wand_three.mp3"));
+  const p4 = useAudioPlayer(require("@/assets/sounds/wand_four.mp3"));
+  const p5 = useAudioPlayer(require("@/assets/sounds/wand_five.mp3"));
+  const players = [p1, p2, p3, p4, p5];
+
   const [data, setData] = useState({ x: 0, y: 0, z: 0 });
   const [isForwardSwinging, setIsForwardSwinging] = useState(false);
   const [bgcolor, setbgcolor] = useState("#ff2f2f");
-  const prevZRef = useRef(0);
-  const threshold = 5.0;
-  const minDuration = 500;
-  const soundNumRef = useRef(getWand());
-  const minInterval = 2000;
   const [canSwing, setCanSwing] = useState(true);
+  const prevZRef = useRef(0);
 
-  const sound1 = useAudioPlayer(require("@/assets/sounds/wand-default.mp3"));
-  const sound2 = useAudioPlayer(require("@/assets/sounds/wand_two.m4a"));
-  const sound3 = useAudioPlayer(require("@/assets/sounds/wand_three.mp3"));
-  const sound4 = useAudioPlayer(require("@/assets/sounds/wand_four.mp3"));
-  const sound5 = useAudioPlayer(require("@/assets/sounds/wand_five.mp3"));
-  const players = [sound1, sound2, sound3, sound4, sound5];
+  function playSound(soundNum: number) {
+    if (!canSwing) return;
+    setIsForwardSwinging(true);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+
+    const clamped = Math.max(1, Math.min(players.length, soundNum));
+    const player = players[clamped - 1];
+    player?.seekTo(0).then(() => player.play());
+
+    setTimeout(() => setIsForwardSwinging(false), MIN_DURATION_MS);
+    setCanSwing(false);
+    setTimeout(() => setCanSwing(true), MIN_INTERVAL_MS);
+  }
+
+  useEffect(() => {
+    setbgcolor(canSwing ? "#EF5C5C" : "#69da69");
+  }, [canSwing]);
 
   useEffect(() => {
     DeviceMotion.requestPermissionsAsync().then(({ status }) => {
@@ -51,21 +78,6 @@ export default function ForwardSwingDetector() {
     return () => subscription.remove();
   }, []);
 
-  function nextSound() {
-    if (soundNumRef.current >= players.length - 1) {
-      soundNumRef.current = 0;
-    } else {
-      soundNumRef.current += 1;
-    }
-  }
-
-  function playNextSound() {
-    if (!canSwing) return;
-    const next = (getWand() % players.length) + 1;
-    chooseWand(next);
-    playSound(next);
-  }
-
   useEffect(() => {
     if (!canSwing) return;
 
@@ -73,7 +85,7 @@ export default function ForwardSwingDetector() {
     const prevZ = prevZRef.current;
     prevZRef.current = z;
 
-    if (z > threshold && z > prevZ + 1.0) {
+    if (z > THRESHOLD && z > prevZ + 1.0) {
       console.log("Forward swing detected! Z:", z);
       playSound(getWand());
     }
@@ -83,24 +95,16 @@ export default function ForwardSwingDetector() {
     playSound(getWand());
   }
 
-  function playSound(soundNum: number) {
-    if (!canSwing) return;
-    setIsForwardSwinging(true);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-
-    const player = players[soundNum - 1];
-    player.seekTo(0).then(() => {
-      player.play();
-    });
-
-    setTimeout(() => setIsForwardSwinging(false), minDuration);
-    setCanSwing(false);
-    setTimeout(() => setCanSwing(true), minInterval);
-  }
-
   useEffect(() => {
-    setbgcolor(canSwing ? "#EF5C5C" : "#69da69");
-  }, [canSwing]);
+    externalPlayRandom = () => {
+      const randomWand = Math.floor(Math.random() * players.length) + 1;
+      chooseWand(randomWand);
+      playSound(randomWand);
+    };
+    return () => {
+      externalPlayRandom = null;
+    };
+  }, [players.length, canSwing]);
 
   return (
     <View

@@ -1,8 +1,7 @@
 import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { chooseWand } from "./swing_detect";
-
+import { chooseWand, playRandomWandSound } from "./swing_detect";
 export default function WandChooser() {
   function buttonPress(wand: number) {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid);
@@ -10,6 +9,13 @@ export default function WandChooser() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     console.log("Selected wand: " + wand);
     chooseWand(wand);
+  }
+
+  function randomWandButton() {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    playRandomWandSound();
   }
 
   return (
@@ -25,6 +31,18 @@ export default function WandChooser() {
         }}
       >
         <View className=" flex-row items-center">
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => randomWandButton()}
+            className="h-40 max-w-40 bg-blue-300 border border-gray-500 rounded-none p-2 items-center active:opacity-80"
+          >
+            <Image
+              source="https://placehold.co/100x100.png"
+              style={{ width: 100, height: 100 }}
+              contentFit="cover"
+            />
+            <Text className="">Random wand</Text>
+          </Pressable>
           <Pressable
             accessibilityRole="button"
             onPress={() => buttonPress(1)}
