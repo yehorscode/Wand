@@ -12,7 +12,7 @@ import {
 const SELECT_STYLE = {
   borderWidth: 3,
   borderColor: "green",
-  transform: [{ scale: 0.97 }],
+  // transform: [{ scale: 0.97 }],
 };
 
 const PRESSABLE_STYLE =
@@ -34,10 +34,16 @@ export default function WandChooser() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     playRandomWandSound();
   }
+  const shuffleIcon = require("@/assets/images/shuffle.png");
+
+  const w1 = require("@/assets/wands/wand1.jpg");
+  const w2 = require("@/assets/wands/wand2.jpg");
+  const w3 = require("@/assets/wands/wand3.jpg");
+  const w4 = require("@/assets/wands/wand4.jpg");
 
   return (
-    <View className="flex">
-      <Text>Wand: {wand}</Text>
+    <View className="flex p-1">
+      <Text className="dark:text-white opacity-70">Wand: {wand}</Text>
       {/* Flex scroll thing start */}
       <ScrollView
         horizontal
@@ -55,7 +61,7 @@ export default function WandChooser() {
             className={PRESSABLE_STYLE}
           >
             <Image
-              source="https://hc-cdn.hel1.your-objectstorage.com/s/v3/83b9d31d0220f70a07d260ec190b65ec1efdf162_image.png"
+              source={shuffleIcon}
               style={{ width: 100, height: 100 }}
               contentFit="cover"
             />
@@ -68,7 +74,7 @@ export default function WandChooser() {
             style={[wand === 1 && SELECT_STYLE]}
           >
             <Image
-              source="https://placehold.co/100x100.png"
+              source={w1}
               style={{ width: 100, height: 100 }}
               contentFit="cover"
             />
@@ -81,7 +87,7 @@ export default function WandChooser() {
             style={[wand === 2 && SELECT_STYLE]}
           >
             <Image
-              source="https://placehold.co/100x100.png"
+              source={w2}
               style={{ width: 100, height: 100 }}
               contentFit="cover"
             />
@@ -94,7 +100,7 @@ export default function WandChooser() {
             style={[wand === 3 && SELECT_STYLE]}
           >
             <Image
-              source="https://placehold.co/100x100.png"
+              source={w3}
               style={{ width: 100, height: 100 }}
               contentFit="cover"
             />
@@ -107,7 +113,7 @@ export default function WandChooser() {
             style={[wand === 4 && SELECT_STYLE]}
           >
             <Image
-              source="https://placehold.co/100x100.png"
+              source={w4}
               style={{ width: 100, height: 100 }}
               contentFit="cover"
             />
@@ -116,7 +122,7 @@ export default function WandChooser() {
         </View>
       </ScrollView>
       {/* Flex scroll thing end */}
-      <Text className="pl-[7px]">Choose a wand</Text>
+      <Text className="dark:text-white opacity-70">Choose a wand ↑</Text>
     </View>
   );
 }

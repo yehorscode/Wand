@@ -1,9 +1,8 @@
-import { Button } from "@react-navigation/elements";
 import { useAudioPlayer } from "expo-audio";
 import * as Haptics from "expo-haptics";
 import { DeviceMotion } from "expo-sensors";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import ConfettiCannon from "react-native-confetti-cannon";
 
 let currentWand = 1;
@@ -45,7 +44,6 @@ export default function ForwardSwingDetector() {
   const p4 = useAudioPlayer(require("@/assets/sounds/wand_four.mp3"));
   const p5 = useAudioPlayer(require("@/assets/sounds/wand_five.mp3"));
   const players = useMemo(() => [p1, p2, p3, p4, p5], [p1, p2, p3, p4, p5]);
-
   const [data, setData] = useState({ x: 0, y: 0, z: 0 });
   const [isForwardSwinging, setIsForwardSwinging] = useState(false);
   const [canSwing, setCanSwing] = useState(true);
@@ -61,7 +59,6 @@ export default function ForwardSwingDetector() {
     const player = players[clamped - 1];
     player?.seekTo(0).then(() => player.play());
 
-    // Fire confetti when sound plays
     if (confettiRef.current) {
       confettiRef.current.start();
     }
@@ -72,13 +69,6 @@ export default function ForwardSwingDetector() {
   }
 
   useEffect(() => {
-    DeviceMotion.requestPermissionsAsync().then(({ status }) => {
-      if (status !== "granted") {
-        console.log("Motion permission denied");
-        return;
-      }
-    });
-
     DeviceMotion.setUpdateInterval(16);
     const subscription = DeviceMotion.addListener((motionData) => {
       const accel = motionData.acceleration || { x: 0, y: 0, z: 0 };
@@ -124,13 +114,29 @@ export default function ForwardSwingDetector() {
         alignItems: "center",
         backgroundColor: canSwing ? "#EF5C5C" : "#69da69",
       }}
+      className=""
     >
-      <Text>Z-Acceleration: {data.z.toFixed(2)} m/s² (linear, no gravity)</Text>
-      <Text>Forward Swinging: {isForwardSwinging ? "Yes!" : "No"}</Text>
-      <Button onPress={playSelectedSound}>Click me please</Button>
+      <Pressable
+        onPress={() => playSelectedSound()}
+        className="bg-purple-400 h-full w-full text-center items-center opacity-40 justify-center"
+      >
+        <Text className="p-3 text-white text-2xl">Cast spell (click)</Text>
+      </Pressable>
+
+      <View
+        style={{ position: "absolute", bottom: 0 }}
+        className="dark:bg-black bg-white w-full opacity-80 p-1"
+      >
+        <Text className="dark:text-white">
+          Z-Acceleration: {data.z.toFixed(2)} m/s²
+        </Text>
+        <Text className="dark:text-white">
+          Forward Swinging: {isForwardSwinging ? "Yes!" : "No"}
+        </Text>
+      </View>
       <ConfettiCannon
         ref={confettiRef}
-        count={200}
+        count={100}
         origin={{ x: 500, y: 100 }}
         autoStart={false}
         colors={["yellow", "gold", "#EC8129", "#ECE728"]}
